@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Tree Builder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1>🌳 Skill Tree Builder</h1>
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="Search topics or skills...">
+      <div id="search-results" class="search-results hidden"></div>
+    </div>
+  </header>
+
+  <section class="stats-bar" id="stats-bar">
+    <div class="stat">
+      <span class="stat-label">Level</span>
+      <span class="stat-value" id="stat-level">1</span>
+    </div>
+    <div class="stat stat-xp">
+      <span class="stat-label">XP</span>
+      <div class="xp-bar">
+        <div class="xp-bar-fill" id="xp-bar-fill"></div>
+      </div>
+      <span class="stat-value" id="stat-xp">0 / 100</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Skills Completed</span>
+      <span class="stat-value" id="stat-skills">0 / 0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Overall Progress</span>
+      <span class="stat-value" id="stat-percent">0%</span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>Topics</h2>
+        <button id="add-topic-btn" class="btn btn-small">+ New</button>
+      </div>
+      <ul id="topic-list" class="topic-list"></ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="content-header">
+        <h2 id="topic-title">Select a topic</h2>
+        <div class="view-toggle">
+          <button class="btn btn-small view-btn active" data-view="list">List</button>
+          <button class="btn btn-small view-btn" data-view="graph">Graph</button>
+        </div>
+        <button id="add-skill-btn" class="btn btn-small" disabled>+ Add Skill</button>
+      </div>
+
+      <div id="topic-progress" class="topic-progress hidden">
+        <div class="progress-bar">
+          <div class="progress-bar-fill" id="topic-progress-fill"></div>
+        </div>
+        <span id="topic-progress-text"></span>
+      </div>
+
+      <div id="list-view" class="view-panel">
+        <ul id="skill-list" class="skill-list"></ul>
+      </div>
+
+      <div id="graph-view" class="view-panel hidden">
+        <div id="graph-container"></div>
+        <p class="graph-hint">Green = completed, Blue = unlocked, Grey = locked (prerequisites incomplete)</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Topic modal -->
+  <div id="topic-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>New Topic</h3>
+      <label>Name</label>
+      <input type="text" id="topic-name-input" placeholder="e.g. Web Development">
+      <label>Description</label>
+      <textarea id="topic-desc-input" placeholder="Optional description"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button class="btn" id="save-topic-btn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skill modal -->
+  <div id="skill-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="skill-modal-title">New Skill</h3>
+      <label>Name</label>
+      <input type="text" id="skill-name-input" placeholder="e.g. HTML Basics">
+      <label>Description</label>
+      <textarea id="skill-desc-input" placeholder="Optional description"></textarea>
+      <label>XP Value</label>
+      <input type="number" id="skill-xp-input" min="0" value="10">
+      <div class="modal-actions">
+        <button class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button class="btn" id="save-skill-btn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prerequisite modal -->
+  <div id="prereq-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Manage Prerequisites</h3>
+      <p id="prereq-skill-name" class="prereq-skill-name"></p>
+      <div id="prereq-current" class="prereq-list"></div>
+      <label>Add prerequisite</label>
+      <select id="prereq-select"></select>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" data-close-modal>Close</button>
+        <button class="btn" id="add-prereq-btn">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
